@@ -1,0 +1,300 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<section style="direction: rtl;" class="content py-4">
+	<div class="container-fluid">
+
+				<!-- ============ Page Hero ============ -->
+				<div class="page-hero">
+					<div>
+						<span class="eyebrow"><i class="fas fa-sparkles"></i> لوحة التحكم</span>
+						<h1>KitabFlow - إدارة المكتبة</h1>
+						<p class="subtitle">منصة KitabFlow لإدارة الكتب بسهولة وسرعة</p>
+					</div>
+					<a href="{% url 'add_book' %}" class="btn-add-book">
+						<i class="fas fa-plus"></i> إضافة كتاب
+					</a>
+				</div>
+
+				<!-- ============ Toolbar ============ -->
+				<div class="toolbar">
+					<div class="search-wrap">
+						<i class="fas fa-search"></i>
+						<input id="book-search" type="search" class="search-input" placeholder="ابحث بالعنوان أو المؤلف…">
+					</div>
+
+					<select id="book-sort" class="sort-select">
+						<option value="newest">الأحدث أولاً</option>
+						<option value="oldest">الأقدم أولاً</option>
+						<option value="title">ترتيب العنوان</option>
+						<option value="price-low">الأرخص أولاً</option>
+						<option value="price-high">الأغلى أولاً</option>
+						<option value="pages">عدد الصفحات</option>
+					</select>
+
+					<div class="view-toggle" role="tablist">
+						<button data-view="grid" class="active" title="عرض شبكي"><i class="fas fa-th-large"></i></button>
+						<button data-view="list" title="عرض قائمة"><i class="fas fa-list"></i></button>
+					</div>
+
+					<span class="results-count">
+						<i class="fas fa-book-open"></i>
+						<span id="results-count-num">0</span> كتاب
+					</span>
+				</div>
+
+				<!-- ============ Categories ============ -->
+				<div class="row mb-4">
+					<div class="col-12">
+						<ul class="nav cat-pills">
+							<li class="nav-item">
+								<a class="nav-link active catall category-btn" data-id="all" href="#">
+									الكل
+									<span class="pill-count">{{ books|length }}</span>
+								</a>
+							</li>
+							{% for category in cat %}
+								<li class="nav-item">
+									<a class="nav-link cat{{ category.id }} category-btn" data-id="{{ category.id }}" href="#">
+										{{ category.name }}
+										<span class="pill-count">{{ category.books_count|default:0 }}</span>
+									</a>
+								</li>
+							{% endfor %}
+						</ul>
+					</div>
+				</div>
+
+				<!-- ============ Books Grid ============ -->
+				<div class="row books-grid" id="books-grid">
+					{% if books %}
+						{% for book in books %}
+							<div class="col-xl-3 col-lg-4 col-md-6 mb-4 bookhide book{{ book.category.id }} status-{{ book.status }}"
+								 data-title="{{ book.title|lower }}"
+								 data-author="{{ book.author|lower }}"
+								 data-price="{{ book.price|default:0 }}"
+								 data-pages="{{ book.pages|default:0 }}"
+								 data-created="{{ book.id }}">
+								<div class="book-card">
+									<div class="book-menu btn-group">
+										<button type="button" class="btn dropdown-toggle"
+												aria-label="options">
+											<i class="fas fa-ellipsis-v"></i>
+										</button>
+									</div>
+
+									<div class="book-header">
+										<h3>{{ book.title }}</h3>
+										<h5><i class="fas fa-feather-alt ml-1"></i> {{ book.author }}</h5>
+									</div>
+
+									<div class="book-avatar" style="border-radius: 12px;">
+										{% if book.photo_book %}
+											<img src="{{ book.photo_book.url }}" alt="Book Cover" style="border-radius: 8px;">
+										{% else %}
+											<i class="fas fa-book placeholder"></i>
+										{% endif %}
+									</div>
+
+									<div class="book-stats">
+										<div class="stat">
+											<h5>{{ book.pages|default:"--" }}</h5>
+											<span>صفحة</span>
+										</div>
+										<div class="stat">
+											{% if book.price %}
+												<h5>${{ book.price }}</h5><span>السعر</span>
+											{% elif book.rental_price %}
+												<h5>${{ book.rental_price }}</h5><span>في اليوم</span>
+											{% else %}
+												<h5>--</h5><span>السعر</span>
+											{% endif %}
+										</div>
+										<div class="stat">
+											{% if book.status == 'available' %}
+												<h5><span class="status-badge status-available">متاح</span></h5>
+											{% elif book.status == 'rental' %}
+												<h5><span class="status-badge status-rental">مستعار</span></h5>
+											{% else %}
+												<h5><span class="status-badge status-other">مباع</span></h5>
+											{% endif %}
+											<span>الحالة</span>
+										</div>
+									</div>
+
+									<div class="book-actions">
+										<a href="{% url 'book_details' book.id %}" class="btn btn-info">
+											<i class="fas fa-info-circle"></i> تفاصيل
+										</a>
+										<a href="{% url 'update' book.id %}" class="btn btn-edit">
+											<i class="fas fa-edit"></i> تعديل
+										</a>
+										<a href="{% url 'delete' book.id %}" class="btn btn-delete">
+											<i class="fas fa-trash"></i> حذف
+										</a>
+									</div>
+								</div>
+							</div>
+						{% endfor %}
+					{% else %}
+						<div class="col-12">
+							<div class="empty-state">
+								<div class="icon-circle"><i class="fas fa-inbox"></i></div>
+								<h4>لا توجد كتب حالياً</h4>
+								<p>ابدأ ببناء مكتبتك بإضافة أول كتاب</p>
+							</div>
+						</div>
+					{% endif %}
+				</div>
+
+				<!-- No-results state (shown when filters return empty) -->
+				<div id="no-results" class="no-results-state">
+					<div class="empty-state">
+						<div class="icon-circle" style="background: var(--grad-rose);">
+							<i class="fas fa-search"></i>
+						</div>
+						<h4>لا توجد نتائج مطابقة</h4>
+						<p>جرّب تغيير كلمة البحث أو إعادة ضبط الفلتر</p>
+						<button class="reset-btn" id="reset-filters">
+							<i class="fas fa-undo"></i> إعادة تعيين الفلاتر
+						</button>
+					</div>
+				</div>
+
+	</div>
+</section>
+
+<!-- ============ Filter / Sort / View Logic ============ -->
+<script>
+(function() {
+	const grid = document.getElementById('books-grid');
+	const noResults = document.getElementById('no-results');
+	const countEl = document.getElementById('results-count-num');
+	const searchInput = document.getElementById('book-search');
+	const sortSelect = document.getElementById('book-sort');
+	const viewBtns = document.querySelectorAll('.view-toggle button');
+	const catBtns = document.querySelectorAll('.category-btn');
+	const statusBtns = {
+		sold: document.getElementById('status-sold-btn'),
+		rental: document.getElementById('status-rental-btn'),
+		avail: document.getElementById('status-avail-btn'),
+	};
+
+	let state = { category: 'all', status: 'all', search: '' };
+
+	function applyFilters() {
+		const cards = Array.from(grid.querySelectorAll('.bookhide'));
+		let visible = 0;
+
+		cards.forEach(card => {
+			const matchCat = state.category === 'all' || card.classList.contains('book' + state.category);
+			const matchStatus = state.status === 'all' || card.classList.contains('status-' + state.status);
+			const title = card.dataset.title || '';
+			const author = card.dataset.author || '';
+			const matchSearch = !state.search ||
+				title.includes(state.search) || author.includes(state.search);
+
+			const show = matchCat && matchStatus && matchSearch;
+			card.classList.toggle('is-filtered-out', !show);
+			if (show) visible++;
+		});
+
+		countEl.textContent = visible;
+		noResults.classList.toggle('show', visible === 0 && cards.length > 0);
+	}
+
+	function sortCards(mode) {
+		const cards = Array.from(grid.querySelectorAll('.bookhide'));
+		const sorters = {
+			'newest':     (a, b) => +b.dataset.created - +a.dataset.created,
+			'oldest':     (a, b) => +a.dataset.created - +b.dataset.created,
+			'title':      (a, b) => a.dataset.title.localeCompare(b.dataset.title, 'ar'),
+			'price-low':  (a, b) => +a.dataset.price - +b.dataset.price,
+			'price-high': (a, b) => +b.dataset.price - +a.dataset.price,
+			'pages':      (a, b) => +b.dataset.pages - +a.dataset.pages,
+		};
+		cards.sort(sorters[mode] || sorters.newest);
+		cards.forEach(c => grid.appendChild(c));
+	}
+
+	// Search
+	let searchTimer;
+	searchInput && searchInput.addEventListener('input', e => {
+		clearTimeout(searchTimer);
+		searchTimer = setTimeout(() => {
+			state.search = e.target.value.trim().toLowerCase();
+			applyFilters();
+		}, 150);
+	});
+
+	// Sort
+	sortSelect && sortSelect.addEventListener('change', e => sortCards(e.target.value));
+
+	// Category buttons
+	catBtns.forEach(btn => {
+		btn.addEventListener('click', e => {
+			e.preventDefault();
+			catBtns.forEach(b => b.classList.remove('active'));
+			btn.classList.add('active');
+			state.category = btn.dataset.id;
+			applyFilters();
+		});
+	});
+
+	// Status buttons (in sidebar)
+	const statusMap = { sold: 'sold', rental: 'rental', avail: 'available' };
+	Object.entries(statusBtns).forEach(([key, btn]) => {
+		if (!btn) return;
+		btn.addEventListener('click', e => {
+			e.preventDefault();
+			const targetStatus = statusMap[key];
+			if (state.status === targetStatus) {
+				state.status = 'all';
+				btn.classList.remove('active');
+			} else {
+				state.status = targetStatus;
+				Object.values(statusBtns).forEach(b => b && b.classList.remove('active'));
+				btn.classList.add('active');
+			}
+			applyFilters();
+		});
+	});
+
+	// View toggle
+	viewBtns.forEach(btn => {
+		btn.addEventListener('click', () => {
+			viewBtns.forEach(b => b.classList.remove('active'));
+			btn.classList.add('active');
+			grid.classList.toggle('list-view', btn.dataset.view === 'list');
+		});
+	});
+
+	// Reset filters
+	document.getElementById('reset-filters') && document.getElementById('reset-filters').addEventListener('click', () => {
+		state = { category: 'all', status: 'all', search: '' };
+		searchInput.value = '';
+		catBtns.forEach(b => b.classList.remove('active'));
+		document.querySelector('.catall').classList.add('active');
+		Object.values(statusBtns).forEach(b => b && b.classList.remove('active'));
+		applyFilters();
+	});
+
+	// Init count
+	countEl.textContent = grid.querySelectorAll('.bookhide').length;
+
+	// Toggle category form
+	const addCatBtn = document.getElementById('addcat');
+	const catForm = document.getElementById('cat');
+	const backCatBtn = document.getElementById('backcat');
+	addCatBtn && addCatBtn.addEventListener('click', e => {
+		e.preventDefault();
+		catForm.style.display = catForm.style.display === 'none' ? 'block' : 'none';
+	});
+	backCatBtn && backCatBtn.addEventListener('click', e => {
+		e.preventDefault();
+		catForm.style.display = 'none';
+	});
+})();
+</script>
+{% endblock %}

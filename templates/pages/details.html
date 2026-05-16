@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+
+<div class="details-wrapper">
+  <div class="container-fluid px-xl-5">
+    
+    <!-- Header -->
+    <div class="details-header">
+      <div class="header-titles">
+        <span class="eyebrow"><i class="fas fa-gem"></i> نظرة تفصيلية</span>
+        <h1>تفاصيل الكتاب</h1>
+      </div>
+      <a href="{% url 'index' %}" class="btn-return">
+        العودة للمكتبة <i class="fas fa-arrow-left"></i>
+      </a>
+    </div>
+
+    <!-- Main Card -->
+    <div class="book-showcase-card">
+      
+      <!-- Left Side: Cover Image -->
+      <div class="book-cover-container">
+        <div class="cover-glow"></div>
+        {% if book.photo_book %}
+          <img src="{{ book.photo_book.url }}" alt="غلاف {{ book.title }}" class="book-cover">
+        {% else %}
+          <div class="book-placeholder">
+            <i class="fas fa-book"></i>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Right Side: Info -->
+      <div class="book-info-container">
+        <h2 class="book-title">{{ book.title }}</h2>
+        <div class="book-author">
+          <i class="fas fa-pen-nib"></i> {{ book.author }}
+        </div>
+
+        <div class="status-wrapper">
+          {% if book.status == 'available' %}
+            <div class="status-badge badge-available">
+              <i class="fas fa-check-circle"></i> متاح للاستعارة أو الشراء
+            </div>
+          {% elif book.status == 'rental' %}
+            <div class="status-badge badge-rental">
+              <i class="fas fa-clock"></i> مستعار حالياً
+            </div>
+          {% else %}
+            <div class="status-badge badge-sold">
+              <i class="fas fa-times-circle"></i> مباع
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="icon" style="background: rgba(14, 165, 233, 0.1); color: #0ea5e9;">
+              <i class="fas fa-layer-group"></i>
+            </div>
+            <div class="label">التصنيف</div>
+            <div class="value">{{ book.category.name|default:"غير محدد" }}</div>
+          </div>
+          
+          <div class="info-card">
+            <div class="icon" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;">
+              <i class="fas fa-file-alt"></i>
+            </div>
+            <div class="label">عدد الصفحات</div>
+            <div class="value">{{ book.pages|default:"--" }}</div>
+          </div>
+          
+          <div class="info-card">
+            <div class="icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">
+              <i class="fas fa-tag"></i>
+            </div>
+            <div class="label">سعر الشراء</div>
+            <div class="value">{% if book.price %}${{ book.price }}{% else %}--{% endif %}</div>
+          </div>
+
+          <div class="info-card span-full">
+            <div class="icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+              <i class="fas fa-hand-holding-usd"></i>
+            </div>
+            <div>
+              <div class="label">نظام الاستعارة</div>
+              <div class="value">
+                {% if book.rental_price %}
+                  ${{ book.rental_price }} 
+                  <span style="font-size: 0.9rem; color: var(--text-muted); font-weight: 600;">/ لليوم</span>
+                {% else %}
+                  غير متاح للاستعارة
+                {% endif %}
+                
+                {% if book.rental_period %}
+                  <span style="margin: 0 10px; color: var(--card-border);">|</span>
+                  <span style="font-size: 1rem;">المدة: {{ book.rental_period }} يوم</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-group">
+          <a href="{% url 'update' book.id %}" class="btn-action btn-edit">
+            <i class="fas fa-edit"></i> تعديل بيانات الكتاب
+          </a>
+          <a href="{% url 'delete' book.id %}" class="btn-action btn-delete">
+            <i class="fas fa-trash-alt"></i> حذف من المكتبة
+          </a>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

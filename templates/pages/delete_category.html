@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="cat-delete-wrapper">
+  <div class="delete-card position-relative">
+    <div class="delete-icon"><i class="fas fa-exclamation-triangle"></i></div>
+    <h2>تأكيد الحذف</h2>
+    <p>هل أنت متأكد من رغبتك في حذف التصنيف <span class="highlight">"{{ category_obj.name }}"</span>؟ <br>
+      <small class="text-muted d-block mt-2">لا يمكن التراجع عن هذا الإجراء، تأكد من عدم وجود كتب مرتبطة بهذا التصنيف.</small>
+    </p>
+    
+    <form method="POST">
+      {% csrf_token %}
+      <div class="action-btns">
+        <button type="submit" class="btn-confirm"><i class="fas fa-trash-alt ml-2"></i>نعم، احذف التصنيف</button>
+        <a href="{% url 'categories' %}" class="btn-cancel">إلغاء الأمر</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
